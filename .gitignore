@@ -1,6 +1,9 @@
 # Opciones personales de cada jugador (se crea solo al usar Configuración)
 config.json
 
+# Informe del curso (se entrega aparte, no es parte del código)
+informe/
+
 # Archivos que Python genera solo
 __pycache__/
 *.pyc

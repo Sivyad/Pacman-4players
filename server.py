@@ -35,6 +35,7 @@ class ClientSession:
         self.name      = f"P{player_id + 1}"
         self.alive     = True
         self.desconectado = False   # ya se procesó su salida (evita hacerlo dos veces)
+        self._cerrando = False      # ya se pidió cerrar (no se vuelve a cerrar encima)
         self._cola     = queue.Queue()
         self._hilo     = threading.Thread(target=self._enviar_loop, daemon=True)
         self._hilo.start()
@@ -78,6 +79,11 @@ class ClientSession:
     def close(self, esperar_envio=False):
         """Cierra la conexión. Con esperar_envio=True primero se manda lo que quedó en
         la cola (p. ej. el aviso "El creador cerró la sala")."""
+        # Solo la primera vez: si ya se pidió cerrar "después de enviar lo pendiente",
+        # un segundo cierre no debe cortar la conexión antes de que salga ese aviso
+        if self._cerrando:
+            return
+        self._cerrando = True
         self.alive = False
         if not esperar_envio:
             self._cerrar_socket()
@@ -632,8 +638,8 @@ class GameServer:
         paquete = encode_msg(msg_type, data)
         # list(): otro hilo puede quitar un cliente (desconexión) mientras se envía
         for session in list(self.clients.values()):
-            if not session.send_raw(paquete):
-                # No se llama a _handle_disconnect aquí: esto puede ejecutarse con
-                # self._lock tomado (eventos dentro de _update) y se trabaría. Al cerrar
-                # el socket, el hilo que recibe de ese jugador detecta la salida y la procesa.
-                session.close()
+            # Si no se pudo (el jugador ya se está yendo, o se colgó y send_raw lo cerró),
+            # no se hace nada más aquí: el hilo que recibe de ese jugador detecta la salida
+            # y la procesa. (Llamar a _handle_disconnect desde aquí podría trabar el
+            # servidor, porque esto a veces corre con self._lock tomado.)
+            session.send_raw(paquete)
