@@ -13,3 +13,6 @@ __pycache__/
 .idea/
 Thumbs.db
 desktop.ini
+dist/
+build/
+*.spec

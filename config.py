@@ -7,9 +7,15 @@ se usan los valores por defecto sin romper el juego.
 
 import json
 import os
+import sys
 from settings import VOLUMEN_MUSICA, VOLUMEN_EFECTOS
 
-RUTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+# Como .exe (PyInstaller) se guarda junto al ejecutable; como .py, junto al código.
+if getattr(sys, "frozen", False):
+    _CARPETA = os.path.dirname(sys.executable)
+else:
+    _CARPETA = os.path.dirname(os.path.abspath(__file__))
+RUTA = os.path.join(_CARPETA, "config.json")
 
 POR_DEFECTO = {
     "volumen_musica":    VOLUMEN_MUSICA,
