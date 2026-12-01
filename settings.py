@@ -82,8 +82,11 @@ MUSICA_MUERTE_SUBITA_VEL  = 1.25     # la parte 2 suena así de rápida (y en bu
 
 # ── Bolitas de XP ─────────────────────────────────────────────────────────────
 DOT_XP        = 10
-# Meta de XP en multijugador = XP total del mapa × (1 / jugadores + margen)
-WIN_XP_MARGIN = 0.15
+# Meta de XP en multijugador = XP total del mapa × fracción según cuántos juegan.
+# Elegidas simulando partidas: un jugador muy bueno llega hacia los 3:15–3:20 de juego
+# (pasada la mitad), porque necesita también bolitas de las que reaparecen desde las 2:30.
+# Metas resultantes: 2 jugadores 2420 XP, 3 jugadores 2320 XP, 4 jugadores 2440 XP.
+WIN_XP_FRACCION = {2: 0.75, 3: 0.60, 4: 0.53}
 
 # ── Escudos y daño ────────────────────────────────────────────────────────────
 MAX_SHIELDS         = 3

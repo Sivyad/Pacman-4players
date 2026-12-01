@@ -311,9 +311,11 @@ class GameServer:
         self.match_timer       = float(MATCH_DURATION)
         self.half_time_triggered = False
 
-        # Meta fija para toda la partida: tu parte justa del XP del mapa + un margen
+        # Meta fija para toda la partida: una fracción del XP del mapa según cuántos
+        # juegan (WIN_XP_FRACCION), pensada para que ganar por puntaje pase la mitad
         map_xp      = len(self.maze.dot_positions) * DOT_XP
-        self.win_xp = int(round(map_xp * (1 / self.num_players + WIN_XP_MARGIN), -1))
+        fraccion    = WIN_XP_FRACCION.get(self.num_players, 1 / self.num_players + 0.25)
+        self.win_xp = int(round(map_xp * fraccion, -1))
         self._send_all_dots = True
         self._dots_eaten    = []
         self.sudden_death   = False
